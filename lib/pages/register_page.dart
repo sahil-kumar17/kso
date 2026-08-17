@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
+import '../services/language_service.dart';
+import '../localization/app_strings.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -35,15 +37,17 @@ class _RegisterPageState extends State<RegisterPage> {
 
       if (!mounted) return;
 
+      final strings = AppStrings(context.read<LanguageService>().language);
+
       if (error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(error), backgroundColor: Colors.red),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Registration successful! Please log in.'),
-            backgroundColor: Color(0xFF10B981),
+          SnackBar(
+            content: Text(strings.t('registration_success')),
+            backgroundColor: const Color(0xFF10B981),
           ),
         );
         Navigator.of(context).pop();
@@ -54,19 +58,16 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     final isLoading = context.watch<AuthService>().isLoading;
+    final theme = Theme.of(context);
+    final textColor = theme.textTheme.bodyLarge?.color;
+    final mutedColor = theme.textTheme.bodySmall?.color;
+
+    final lang = context.watch<LanguageService>().language;
+    final strings = AppStrings(lang);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: const Text('Create Account'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1E293B)),
-        titleTextStyle: const TextStyle(
-          color: Color(0xFF1E293B),
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-        ),
+        title: Text(strings.t('create_account')),
       ),
       body: SafeArea(
         child: Center(
@@ -77,29 +78,29 @@ class _RegisterPageState extends State<RegisterPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Get Started',
+                  Text(
+                    strings.t('get_started'),
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E293B),
+                      color: textColor,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Fill in the details below to register',
-                    style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+                  Text(
+                    strings.t('fill_details'),
+                    style: TextStyle(fontSize: 14, color: mutedColor),
                   ),
                   const SizedBox(height: 32),
                   TextFormField(
                     controller: _nameController,
-                    style: const TextStyle(color: Color(0xFF0F172A)),
-                    decoration: const InputDecoration(
-                      hintText: 'Full Name',
-                      prefixIcon: Icon(Icons.person_outline),
+                    style: TextStyle(color: textColor),
+                    decoration: InputDecoration(
+                      hintText: strings.t('full_name'),
+                      prefixIcon: const Icon(Icons.person_outline),
                     ),
                     validator: (value) {
-                      if (value == null || value.trim().isEmpty) return 'Please enter your name';
+                      if (value == null || value.trim().isEmpty) return strings.t('enter_name');
                       return null;
                     },
                   ),
@@ -107,15 +108,15 @@ class _RegisterPageState extends State<RegisterPage> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    style: const TextStyle(color: Color(0xFF0F172A)),
-                    decoration: const InputDecoration(
-                      hintText: 'Email',
-                      prefixIcon: Icon(Icons.email_outlined),
+                    style: TextStyle(color: textColor),
+                    decoration: InputDecoration(
+                      hintText: strings.t('email'),
+                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
                     validator: (value) {
-                      if (value == null || value.trim().isEmpty) return 'Please enter your email';
+                      if (value == null || value.trim().isEmpty) return strings.t('enter_email');
                       if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value.trim())) {
-                        return 'Enter a valid email address';
+                        return strings.t('valid_email');
                       }
                       return null;
                     },
@@ -124,21 +125,21 @@ class _RegisterPageState extends State<RegisterPage> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
-                    style: const TextStyle(color: Color(0xFF0F172A)),
+                    style: TextStyle(color: textColor),
                     decoration: InputDecoration(
-                      hintText: 'Password',
+                      hintText: strings.t('password'),
                       prefixIcon: const Icon(Icons.lock_outlined),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                          color: const Color(0xFF64748B),
+                          color: mutedColor,
                         ),
                         onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                       ),
                     ),
                     validator: (value) {
-                      if (value == null || value.isEmpty) return 'Please enter a password';
-                      if (value.length < 6) return 'Password must be at least 6 characters';
+                      if (value == null || value.isEmpty) return strings.t('enter_password_register');
+                      if (value.length < 6) return strings.t('password_length');
                       return null;
                     },
                   ),
@@ -151,7 +152,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       width: 20,
                       child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                     )
-                        : const Text('REGISTER'),
+                        : Text(strings.t('register_btn')),
                   ),
                 ],
               ),

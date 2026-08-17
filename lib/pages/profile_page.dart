@@ -1,13 +1,4 @@
 // profile_page.dart
-//
-// Sketch ke mutabiq: top par navy header (avatar + name + email),
-// neeche personal/academic/links fields, phir Edit/Save pill buttons,
-// aur sab se neeche full-width Logout button.
-//
-// NOTE: Abhi fields ki initial values placeholder hain (TODOs dekhein).
-// Jab User model / backend ready ho, sirf _loadUserData() aur
-// _saveProfile() ke andar ka logic real data se replace karna hoga —
-// baqi UI ko haath lagane ki zaroorat nahi.
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -24,19 +15,16 @@ class _ProfilePageState extends State<ProfilePage> {
   bool _isEditing = false;
   bool _isSaving = false;
 
-  // ── Auto-filled by register page (usually read-only here) ──
   final _fullNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
 
-  // ── Academic info ────────────────────────────────────────
   final _universityController = TextEditingController();
   final _degreeController = TextEditingController();
   final _departmentController = TextEditingController();
   final _semesterController = TextEditingController();
   final _cgpaController = TextEditingController();
 
-  // ── Links ────────────────────────────────────────────────
   final _linkedinController = TextEditingController();
   final _githubController = TextEditingController();
 
@@ -49,44 +37,44 @@ class _ProfilePageState extends State<ProfilePage> {
   void _loadUserData() {
     final user = context.read<AuthService>().currentUser;
 
-    // TODO: Jab User model mein yeh fields add ho jayein, real values
-    // yahan se lein, e.g. user?.degree ?? ''
     _fullNameController.text = user?.name ?? '';
     _emailController.text = user?.email ?? '';
-    _phoneController.text = ''; // TODO: user?.phone ?? ''
-    _universityController.text = ''; // TODO: user?.university ?? ''
-    _degreeController.text = ''; // TODO: user?.degree ?? ''
-    _departmentController.text = ''; // TODO: user?.department ?? ''
-    _semesterController.text = ''; // TODO: user?.semester ?? ''
-    _cgpaController.text = ''; // TODO: user?.cgpa ?? ''
-    _linkedinController.text = ''; // TODO: user?.linkedin ?? ''
-    _githubController.text = ''; // TODO: user?.github ?? ''
+    _phoneController.text = user?.phone ?? '';
+    _universityController.text = user?.university ?? '';
+    _degreeController.text = user?.degree ?? '';
+    _departmentController.text = user?.department ?? '';
+    _semesterController.text = user?.semester ?? '';
+    _cgpaController.text = user?.cgpa ?? '';
+    _linkedinController.text = user?.linkedin ?? '';
+    _githubController.text = user?.github ?? '';
   }
 
   Future<void> _saveProfile() async {
     setState(() => _isSaving = true);
 
-    // TODO: Yahan apna backend/Firestore save call lagayein, e.g.
-    // await context.read<AuthService>().updateProfile(
-    //   degree: _degreeController.text,
-    //   department: _departmentController.text,
-    //   semester: _semesterController.text,
-    //   cgpa: _cgpaController.text,
-    //   linkedin: _linkedinController.text,
-    //   github: _githubController.text,
-    // );
-    await Future.delayed(const Duration(milliseconds: 600)); // placeholder
+    final authService = context.read<AuthService>();
+    final error = await authService.updateProfile(
+      phone: _phoneController.text.trim(),
+      university: _universityController.text.trim(),
+      degree: _degreeController.text.trim(),
+      department: _departmentController.text.trim(),
+      semester: _semesterController.text.trim(),
+      cgpa: _cgpaController.text.trim(),
+      linkedin: _linkedinController.text.trim(),
+      github: _githubController.text.trim(),
+    );
 
     if (!mounted) return;
+
     setState(() {
       _isSaving = false;
-      _isEditing = false;
+      if (error == null) _isEditing = false;
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Profile updated'),
-        backgroundColor: Color(0xFF10B981), // Success State
+      SnackBar(
+        content: Text(error ?? 'Profile updated'),
+        backgroundColor: error != null ? Colors.red : const Color(0xFF10B981),
       ),
     );
   }
@@ -113,7 +101,6 @@ class _ProfilePageState extends State<ProfilePage> {
     final userEmail = user?.email ?? '';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC), // Canvas Background
       body: Column(
         children: [
           // ── HEADER ─────────────────────────────────────────
@@ -121,7 +108,7 @@ class _ProfilePageState extends State<ProfilePage> {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(20, 50, 20, 28),
             decoration: const BoxDecoration(
-              color: Color(0xFF1E293B), // Primary Brand
+              color: Color(0xFF1E293B),
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(28),
                 bottomRight: Radius.circular(28),
@@ -146,7 +133,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       backgroundColor: Colors.white,
                       child: CircleAvatar(
                         radius: 41,
-                        backgroundColor: const Color(0xFF0D9488), // Secondary Brand
+                        backgroundColor: const Color(0xFF0D9488),
                         child: Text(
                           userName.isNotEmpty ? userName[0].toUpperCase() : '?',
                           style: const TextStyle(
@@ -163,7 +150,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Container(
                         padding: const EdgeInsets.all(5),
                         decoration: const BoxDecoration(
-                          color: Color(0xFFF59E0B), // Accent / CTA
+                          color: Color(0xFFF59E0B),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
@@ -196,26 +183,26 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _sectionTitle('Personal Information'),
+                  _sectionTitle(context, 'Personal Information'),
                   const SizedBox(height: 10),
-                  _field('Full Name', _fullNameController, icon: Icons.badge_outlined),
-                  _field('Email', _emailController, icon: Icons.email_outlined, enabled: false),
-                  _field('Phone Number', _phoneController, icon: Icons.phone_outlined),
+                  _field(context, 'Full Name', _fullNameController, icon: Icons.badge_outlined),
+                  _field(context, 'Email', _emailController, icon: Icons.email_outlined, enabled: false),
+                  _field(context, 'Phone Number', _phoneController, icon: Icons.phone_outlined),
 
                   const SizedBox(height: 22),
-                  _sectionTitle('Academic Information'),
+                  _sectionTitle(context, 'Academic Information'),
                   const SizedBox(height: 10),
-                  _field('University', _universityController, icon: Icons.account_balance_outlined),
-                  _field('Degree', _degreeController, icon: Icons.school_outlined),
-                  _field('Department', _departmentController, icon: Icons.apartment_outlined),
-                  _field('Semester', _semesterController, icon: Icons.numbers_rounded),
-                  _field('CGPA', _cgpaController, icon: Icons.grade_outlined),
+                  _field(context, 'University', _universityController, icon: Icons.account_balance_outlined),
+                  _field(context, 'Degree', _degreeController, icon: Icons.school_outlined),
+                  _field(context, 'Department', _departmentController, icon: Icons.apartment_outlined),
+                  _field(context, 'Semester', _semesterController, icon: Icons.numbers_rounded),
+                  _field(context, 'CGPA', _cgpaController, icon: Icons.grade_outlined),
 
                   const SizedBox(height: 22),
-                  _sectionTitle('Links'),
+                  _sectionTitle(context, 'Links'),
                   const SizedBox(height: 10),
-                  _field('LinkedIn Profile Link', _linkedinController, icon: Icons.link_rounded),
-                  _field('GitHub', _githubController, icon: Icons.code_rounded),
+                  _field(context, 'LinkedIn Profile Link', _linkedinController, icon: Icons.link_rounded),
+                  _field(context, 'GitHub', _githubController, icon: Icons.code_rounded),
 
                   const SizedBox(height: 24),
 
@@ -226,7 +213,10 @@ class _ProfilePageState extends State<ProfilePage> {
                         child: OutlinedButton.icon(
                           onPressed: _isSaving
                               ? null
-                              : () => setState(() => _isEditing = !_isEditing),
+                              : () => setState(() {
+                            _isEditing = !_isEditing;
+                            if (!_isEditing) _loadUserData(); // cancel: revert changes
+                          }),
                           icon: Icon(
                             _isEditing ? Icons.close_rounded : Icons.edit_outlined,
                             size: 18,
@@ -264,7 +254,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               : const Icon(Icons.check_rounded, size: 18),
                           label: Text(_isSaving ? 'Saving...' : 'Save'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF59E0B), // Accent / CTA
+                            backgroundColor: const Color(0xFFF59E0B),
                             disabledBackgroundColor: const Color(0xFFF59E0B).withOpacity(0.4),
                             foregroundColor: Colors.white,
                             elevation: 0,
@@ -311,43 +301,51 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _sectionTitle(String title) {
+  Widget _sectionTitle(BuildContext context, String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13.5,
         fontWeight: FontWeight.bold,
-        color: Color(0xFF1E293B), // Primary Brand
+        color: Theme.of(context).textTheme.bodyLarge?.color,
       ),
     );
   }
 
   Widget _field(
+      BuildContext context,
       String label,
       TextEditingController controller, {
         required IconData icon,
         bool enabled = true,
       }) {
+    final theme = Theme.of(context);
+    final textColor = theme.textTheme.bodyLarge?.color;
+    final mutedColor = theme.textTheme.bodySmall?.color;
+    final borderColor = theme.dividerColor;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
         controller: controller,
         enabled: enabled && _isEditing,
-        style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
+        style: TextStyle(color: textColor, fontSize: 14),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
-          prefixIcon: Icon(icon, size: 19, color: const Color(0xFF64748B)),
+          labelStyle: TextStyle(color: mutedColor, fontSize: 13),
+          prefixIcon: Icon(icon, size: 19, color: mutedColor),
           filled: true,
-          fillColor: (_isEditing && enabled) ? Colors.white : const Color(0xFFF1F5F9),
+          fillColor: (_isEditing && enabled)
+              ? theme.colorScheme.surface
+              : theme.colorScheme.surface.withOpacity(0.5),
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            borderSide: BorderSide(color: borderColor),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            borderSide: BorderSide(color: borderColor),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -355,7 +353,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           disabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+            borderSide: BorderSide(color: borderColor),
           ),
         ),
       ),
