@@ -3,13 +3,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
+import '../services/theme_service.dart';
 import '../pages/login_page.dart';
 import '../pages/profile_page.dart';
 import '../pages/notification_page.dart';
 import '../pages/scholarship_page.dart';
 import '../pages/internship_page.dart';
+import '../services/language_service.dart';
 
-// ── COLORS (same palette as profile_page) ──────────────────
+// ── COLORS (accent colors — same in both modes) ─────────────
 class _C {
   static const primary    = Color(0xFF1E293B); // Deep Navy
   static const secondary  = Color(0xFF0D9488); // Slate Cyan
@@ -46,7 +48,7 @@ class AppDrawer extends StatelessWidget {
     final pctInt    = (percent * 100).round();
 
     return Drawer(
-      backgroundColor: _C.bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       child: Column(
         children: [
           // ════════════════════════════════════════════════
@@ -145,19 +147,35 @@ class AppDrawer extends StatelessWidget {
                 _DrawerItem(
                   icon:  Icons.dark_mode_outlined,
                   label: 'Dark Mode',
-                  trailing: Switch(
-                    value: false,
-                    onChanged: (_) => _stub(context, 'Dark Mode'),
-                    activeColor: _C.secondary,
-                    materialTapTargetSize:
-                    MaterialTapTargetSize.shrinkWrap,
+                  trailing: Consumer<ThemeService>(
+                    builder: (context, themeService, _) {
+                      return Switch(
+                        value: themeService.isDarkMode,
+                        onChanged: (value) => themeService.toggleTheme(value),
+                        activeColor: _C.secondary,
+                        materialTapTargetSize:
+                        MaterialTapTargetSize.shrinkWrap,
+                      );
+                    },
                   ),
                   onTap: () {},
                 ),
                 _DrawerItem(
                   icon:  Icons.language_outlined,
                   label: 'Language',
-                  onTap: () => _stub(context, 'Language'),
+                  trailing: Consumer<LanguageService>(
+                    builder: (context, langService, _) {
+                      return Text(
+                        langService.languageLabel,
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodySmall?.color,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      );
+                    },
+                  ),
+                  onTap: () => _showLanguagePicker(context),
                 ),
                 _DrawerItem(
                   icon:  Icons.lock_outline_rounded,
@@ -212,10 +230,10 @@ class AppDrawer extends StatelessWidget {
                 _DrawerItem(
                   icon:  Icons.system_update_outlined,
                   label: 'App Version',
-                  trailing: const Text(
+                  trailing: Text(
                     'v1.0.0',
                     style: TextStyle(
-                        color: _C.textMuted,
+                        color: Theme.of(context).textTheme.bodySmall?.color,
                         fontSize: 12,
                         fontWeight: FontWeight.w500),
                   ),
@@ -261,10 +279,68 @@ class AppDrawer extends StatelessWidget {
       ),
     );
   }
+  void _showLanguagePicker(BuildContext context) {
+    final langService = context.read<LanguageService>();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Select Language',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _languageOption(context, langService, AppLanguage.english, 'English'),
+            _languageOption(context, langService, AppLanguage.urdu, 'اردو'),
+            _languageOption(context, langService, AppLanguage.romanUrdu, 'Roman Urdu'),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _languageOption(
+      BuildContext context,
+      LanguageService langService,
+      AppLanguage lang,
+      String label,
+      ) {
+    final isSelected = langService.language == lang;
+
+    return ListTile(
+      title: Text(
+        label,
+        style: TextStyle(
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+      trailing: isSelected
+          ? const Icon(Icons.check_circle_rounded, color: Color(0xFF0D9488))
+          : null,
+      onTap: () {
+        langService.setLanguage(lang);
+        Navigator.pop(context);
+      },
+    );
+  }
 }
 
 // ══════════════════════════════════════════════════════════
-// HEADER WIDGET
+// HEADER WIDGET (navy card — same in both modes by design)
 // ══════════════════════════════════════════════════════════
 class _DrawerHeader extends StatelessWidget {
   final String  userName;
@@ -427,9 +503,9 @@ class _DrawerHeader extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             if (pctInt < 100)
-              Text(
+              const Text(
                 'Complete your profile to get better matches',
-                style: const TextStyle(
+                style: TextStyle(
                   color: Color(0xFF64748B),
                   fontSize: 10.5,
                 ),
@@ -458,7 +534,7 @@ class _SectionLabel extends StatelessWidget {
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF0D9488), // Slate Cyan — matches profile page
+          color: Color(0xFF0D9488), // Slate Cyan — same in both modes
           letterSpacing: 0.4,
         ),
       ),
@@ -485,7 +561,8 @@ class _DrawerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tileColor = color ?? const Color(0xFF0F172A);
+    // theme se text color liya — light mode mein dark text, dark mode mein light text
+    final tileColor = color ?? Theme.of(context).textTheme.bodyLarge?.color;
 
     return ListTile(
       dense: true,
@@ -517,10 +594,10 @@ class _DrawerItem extends StatelessWidget {
         ),
       )
           : trailing ??
-          const Icon(
+          Icon(
             Icons.chevron_right_rounded,
             size: 18,
-            color: Color(0xFF94A3B8),
+            color: Theme.of(context).textTheme.bodySmall?.color,
           ),
       onTap: onTap,
     );
@@ -530,8 +607,8 @@ class _DrawerItem extends StatelessWidget {
 class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return const Divider(
-      color: Color(0xFFE2E8F0),
+    return Divider(
+      color: Theme.of(context).dividerColor,
       indent: 16,
       endIndent: 16,
       height: 12,

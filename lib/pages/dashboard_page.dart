@@ -129,14 +129,19 @@ class _DashboardPageState extends State<DashboardPage> {
     final user = context.watch<AuthService>().currentUser;
     final userName = user?.name ?? 'User';
 
+    final theme = Theme.of(context);
+    final textColor = theme.textTheme.bodyLarge?.color;
+    final mutedColor = theme.textTheme.bodySmall?.color;
+    final surfaceColor = theme.colorScheme.surface;
+    final borderColor = theme.dividerColor;
+
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF8FAFC),
 
       // ── DRAWER (Hamburger Menu) ──────────────────────────────
       drawer: const AppDrawer(),
 
-      // ── APP BAR ─────────────────────────────────────────────
+      // ── APP BAR (navy — same in both modes by design) ────────
       appBar: AppBar(
         backgroundColor: const Color(0xFF1E293B),
         elevation: 0,
@@ -204,7 +209,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
       body: Column(
         children: [
-          // ── MARQUEE BANNER ───────────────────────────────────
+          // ── MARQUEE BANNER (navy — same in both modes) ──────
           Container(
             color: const Color(0xFF1E293B),
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -245,9 +250,9 @@ class _DashboardPageState extends State<DashboardPage> {
                   // ── SEARCH BAR ─────────────────────────────
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: surfaceColor,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: borderColor),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.04),
@@ -257,13 +262,13 @@ class _DashboardPageState extends State<DashboardPage> {
                       ],
                     ),
                     child: TextField(
-                      style: const TextStyle(color: Color(0xFF0F172A)),
+                      style: TextStyle(color: textColor),
                       decoration: InputDecoration(
                         hintText: 'Search scholarships, internships...',
-                        hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+                        hintStyle: TextStyle(color: mutedColor, fontSize: 14),
                         prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF0D9488)),
                         suffixIcon: IconButton(
-                          icon: const Icon(Icons.tune_rounded, color: Color(0xFF64748B)),
+                          icon: Icon(Icons.tune_rounded, color: mutedColor),
                           onPressed: () {},
                         ),
                         border: InputBorder.none,
@@ -285,18 +290,18 @@ class _DashboardPageState extends State<DashboardPage> {
                             duration: const Duration(milliseconds: 200),
                             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                             decoration: BoxDecoration(
-                              color: selected ? const Color(0xFF0D9488) : Colors.white,
+                              color: selected ? const Color(0xFF0D9488) : surfaceColor,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: selected
                                     ? const Color(0xFF0D9488)
-                                    : const Color(0xFFE2E8F0),
+                                    : borderColor,
                               ),
                             ),
                             child: Text(
                               _filterOptions[i],
                               style: TextStyle(
-                                color: selected ? Colors.white : const Color(0xFF64748B),
+                                color: selected ? Colors.white : mutedColor,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
                               ),
@@ -309,18 +314,19 @@ class _DashboardPageState extends State<DashboardPage> {
                   const SizedBox(height: 20),
 
                   // ── QUICK INTEREST BUTTONS ──────────────────
-                  const Text(
+                  Text(
                     'Browse by Category',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E293B),
+                      color: textColor,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
                       _categoryButton(
+                        context: context,
                         icon: Icons.school_rounded,
                         label: 'Scholarships',
                         onTap: () => Navigator.push(
@@ -330,6 +336,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       ),
                       const SizedBox(width: 10),
                       _categoryButton(
+                        context: context,
                         icon: Icons.work_rounded,
                         label: 'Internships',
                         onTap: () => Navigator.push(
@@ -339,6 +346,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       ),
                       const SizedBox(width: 10),
                       _categoryButton(
+                        context: context,
                         icon: Icons.verified_rounded,
                         label: 'Certifications',
                         onTap: () => Navigator.push(
@@ -354,12 +362,12 @@ class _DashboardPageState extends State<DashboardPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Latest News',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
+                          color: textColor,
                         ),
                       ),
                       TextButton(
@@ -391,7 +399,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   ),
                   const SizedBox(height: 24),
 
-                  // ── AI RECOMMENDATION BANNER ────────────────
+                  // ── AI RECOMMENDATION BANNER (gradient — same in both modes) ──
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(18),
@@ -453,7 +461,7 @@ class _DashboardPageState extends State<DashboardPage> {
       // ── BOTTOM NAV BAR ───────────────────────────────────────
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: surfaceColor,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.08),
@@ -465,9 +473,9 @@ class _DashboardPageState extends State<DashboardPage> {
         child: BottomNavigationBar(
           currentIndex: _selectedNavIndex,
           onTap: (i) => setState(() => _selectedNavIndex = i),
-          backgroundColor: Colors.white,
+          backgroundColor: surfaceColor,
           selectedItemColor: const Color(0xFF0D9488),
-          unselectedItemColor: const Color(0xFF64748B),
+          unselectedItemColor: mutedColor,
           selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
           unselectedLabelStyle: const TextStyle(fontSize: 11),
           type: BottomNavigationBarType.fixed,
@@ -485,19 +493,21 @@ class _DashboardPageState extends State<DashboardPage> {
 
   // ── CATEGORY BUTTON WIDGET ─────────────────────────────────
   Widget _categoryButton({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: theme.dividerColor),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.03),
@@ -508,15 +518,16 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
           child: Column(
             children: [
+              const Icon(Icons.school_rounded, color: Color(0xFF0D9488), size: 0), // placeholder removed below
               Icon(icon, color: const Color(0xFF0D9488), size: 28),
               const SizedBox(height: 6),
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1E293B),
+                  color: theme.textTheme.bodyLarge?.color,
                 ),
               ),
             ],
@@ -526,7 +537,11 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  // ── DRAWER ─────────────────────────────────────────────────
+  // NOTE: _buildDrawer, _drawerItem, aur _showProfileMenu neeche
+  // ab USE NAHI ho rahe — AppDrawer widget already `drawer:` mein
+  // use ho raha hai. Ye purane leftover functions hain, chahein to
+  // delete kar sakte hain, warna harmless hain (kabhi call nahi hote).
+
   Widget _buildDrawer(String userName) {
     return Drawer(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -678,15 +693,19 @@ class _OpportunityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textColor = theme.textTheme.bodyLarge?.color;
+    final mutedColor = theme.textTheme.bodySmall?.color;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 160,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: theme.dividerColor),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.05),
@@ -708,10 +727,10 @@ class _OpportunityCard extends StatelessWidget {
               card['title'],
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF0F172A),
+                color: textColor,
               ),
             ),
             const SizedBox(height: 4),
@@ -719,7 +738,7 @@ class _OpportunityCard extends StatelessWidget {
               card['org'],
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: mutedColor),
             ),
             const Spacer(),
             Container(
@@ -736,12 +755,12 @@ class _OpportunityCard extends StatelessWidget {
             const SizedBox(height: 6),
             Row(
               children: [
-                const Icon(Icons.calendar_today_rounded, size: 10, color: Color(0xFF64748B)),
+                Icon(Icons.calendar_today_rounded, size: 10, color: mutedColor),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     card['lastDate'],
-                    style: const TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+                    style: TextStyle(fontSize: 10, color: mutedColor),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -761,11 +780,15 @@ class _OpportunityDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textColor = theme.textTheme.bodyLarge?.color;
+    final mutedColor = theme.textTheme.bodySmall?.color;
+
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -775,7 +798,7 @@ class _OpportunityDetailSheet extends StatelessWidget {
             child: Container(
               width: 40, height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
+                color: theme.dividerColor,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -783,14 +806,14 @@ class _OpportunityDetailSheet extends StatelessWidget {
           const SizedBox(height: 20),
           Text(
             card['title'],
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
           ),
           const SizedBox(height: 6),
-          Text(card['org'], style: const TextStyle(fontSize: 14, color: Color(0xFF64748B))),
+          Text(card['org'], style: TextStyle(fontSize: 14, color: mutedColor)),
           const SizedBox(height: 16),
-          _detailRow(Icons.category_rounded, 'Type', card['type']),
-          _detailRow(Icons.calendar_today_rounded, 'Last Date', card['lastDate']),
-          _detailRow(Icons.link_rounded, 'Apply Link', card['applyLink']),
+          _detailRow(context, Icons.category_rounded, 'Type', card['type']),
+          _detailRow(context, Icons.calendar_today_rounded, 'Last Date', card['lastDate']),
+          _detailRow(context, Icons.link_rounded, 'Apply Link', card['applyLink']),
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
@@ -813,15 +836,16 @@ class _OpportunityDetailSheet extends StatelessWidget {
     );
   }
 
-  Widget _detailRow(IconData icon, String label, String value) {
+  Widget _detailRow(BuildContext context, IconData icon, String label, String value) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
           Icon(icon, size: 18, color: const Color(0xFF0D9488)),
           const SizedBox(width: 10),
-          Text('$label: ', style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF1E293B), fontSize: 13)),
-          Expanded(child: Text(value, style: const TextStyle(color: Color(0xFF64748B), fontSize: 13), overflow: TextOverflow.ellipsis)),
+          Text('$label: ', style: TextStyle(fontWeight: FontWeight.w600, color: theme.textTheme.bodyLarge?.color, fontSize: 13)),
+          Expanded(child: Text(value, style: TextStyle(color: theme.textTheme.bodySmall?.color, fontSize: 13), overflow: TextOverflow.ellipsis)),
         ],
       ),
     );
